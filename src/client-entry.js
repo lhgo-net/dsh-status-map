@@ -527,7 +527,7 @@ const themeCss = `
   background:transparent; cursor:pointer; }
 .cm-theme-note { margin-top:9px; font-size:11px; color:var(--cm-text2); line-height:16px; }
 .cm-canvas { position:relative; flex:1 1 auto; min-height:0; width:100%; border:1px solid var(--cm-border);
-  border-radius:12px; overflow:hidden; background:var(--cm-bg); }
+  border-radius:0; overflow:hidden; background:var(--cm-bg); }
 .cm-empty { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
   font-size:13px; color:var(--cm-text2); pointer-events:none; }
 .cm-node { box-sizing:border-box; width:320px; padding:12px 14px; border-radius:10px;
