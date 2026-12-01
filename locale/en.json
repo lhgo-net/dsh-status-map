@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Conversation map",
+    "description": "Adds a Conversation tab with one node per Q&A, a zoom/pan canvas, side-by-side fork branches, and a per-view theme picker."
+  }
+}

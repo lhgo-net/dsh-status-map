@@ -1,0 +1,59 @@
+# 会话地图（dsh-conversation-map）
+
+一个 DeepSeek Harness Web 客户端插件。它在会话的 View 标签栏中新增「会话地图」，把一次问答画成一个流程节点，支持缩放、平移、分叉分支并列显示，以及独立的主题配色。
+
+## 功能
+
+- **一次问答 = 一个节点**：你的提问在左，AI 回答及工具调用、命令、重试、错误等聚合在右。
+- **分叉分支**：节点上的「从此处继续 / 从此回答后继续」会在当前位置 fork 会话；子会话的流程会作为并列泳道显示在父会话同一张图上，虚线连到分叉点。
+- **画布操作**：滚轮缩放、拖拽平移、缩略图与缩放控件；节点可拖动，位置在流式更新时保留。
+- **主题切换**：画布右上角的主题按钮提供「跟随系统 / 浅色 / 深色 / 自定义」。自定义可编辑强调色、背景、卡片、嵌套层、文字与次要文字；设置仅作用于本视图，不改变软件全局主题。
+- 视图读取框架已组装的 Chat 快照，不自行重放原始事件，也不写入会话日志。
+
+## 安装（命令行）
+
+先克隆仓库，再用 `dsh plugin` 把本地目录加入当前 profile：
+
+```sh
+git clone <仓库地址> dsh-conversation-map
+cd dsh-conversation-map
+dsh plugin --profile desktop add .
+```
+
+也可以直接指定绝对路径：
+
+```sh
+dsh plugin --profile desktop add /绝对路径/dsh-conversation-map
+```
+
+- 将 `desktop` 换成你的 profile 名（例如 Web 版可能是 `web`）。
+- 用 `dsh plugin --help` 查看帮助。
+- 安装后刷新 Web GUI，打开任一会话，在 View 标签中选择「会话地图」。
+- 卸载：`dsh plugin --profile desktop remove dsh-conversation-map`
+
+## 从源码重新构建
+
+仓库已包含构建好的 `client.js`，普通安装无需构建。只有修改 `src/client-entry.js` 后才需要：
+
+```sh
+pnpm install
+pnpm exec node build.mjs
+```
+
+`build.mjs` 会把 React Flow 及其 CSS 打包进 `client.js`；React、React DOM、React JSX runtime 使用宿主提供的版本。重新构建后刷新页面即可生效。
+
+## 文件说明
+
+| 文件 | 作用 |
+|---|---|
+| `package.json` | bundle 清单与 `dsh.client` 声明 |
+| `cordis.patch.yml` | 插入 `dsh-conversation-map` 插件行 |
+| `index.js` | Host 半（本插件无需 Host 逻辑） |
+| `client.js` | 已打包好的浏览器插件入口 |
+| `src/client-entry.js` | 可读源码 |
+| `build.mjs` | 打包脚本 |
+| `locale/` | 插件管理中显示的标题与描述 |
+| `icon.svg` | 插件图标 |
+| `pnpm-lock.yaml` | 构建依赖锁文件 |
+
+`node_modules/` 已在 `.gitignore` 中，不会提交到仓库。

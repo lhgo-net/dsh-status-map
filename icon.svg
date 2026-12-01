@@ -1,0 +1,19 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Original icon: a two-column conversation flow with vertical and horizontal arrows. -->
+  <defs>
+    <linearGradient id="state-flow-gradient" x1="5" y1="6" x2="31" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7AC2FF" />
+      <stop offset="1" stop-color="#4A65E8" />
+    </linearGradient>
+  </defs>
+  <rect x="5" y="6" width="11" height="9" rx="2.5" fill="url(#state-flow-gradient)" />
+  <rect x="5" y="21" width="11" height="9" rx="2.5" fill="url(#state-flow-gradient)" fill-opacity="0.72" />
+  <rect x="21" y="6" width="10" height="9" rx="2.5" fill="url(#state-flow-gradient)" fill-opacity="0.5" />
+  <rect x="21" y="21" width="10" height="9" rx="2.5" fill="url(#state-flow-gradient)" fill-opacity="0.5" />
+  <path d="M16.5 10.5H20" stroke="#45D9E7" stroke-width="1.6" stroke-linecap="round" />
+  <path d="M19 8.6L21.5 10.5L19 12.4Z" fill="#45D9E7" />
+  <path d="M16.5 25.5H20" stroke="#45D9E7" stroke-width="1.6" stroke-linecap="round" />
+  <path d="M19 23.6L21.5 25.5L19 27.4Z" fill="#45D9E7" />
+  <path d="M10.5 15.8V19.8" stroke="#3650DE" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M8.9 18.4L10.5 20.8L12.1 18.4Z" fill="#3650DE" />
+</svg>
