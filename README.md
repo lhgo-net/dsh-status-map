@@ -12,22 +12,27 @@
 
 ## 安装（一条命令）
 
-无需克隆仓库，直接用 GitHub 地址安装：
+推荐从 npm 安装，版本由 `package.json` 提供，官方插件市场会自动识别并提示更新：
+
+```sh
+dsh plugin --profile desktop add @lhgo-net/dsh-conversation-map
+```
+
+从 GitHub 源码安装也可以：
 
 ```sh
 dsh plugin --profile desktop add github:lhgo-net/dsh-conversation-map
 ```
 
-等价的完整 URL 写法：
-
-```sh
-dsh plugin --profile desktop add https://github.com/lhgo-net/dsh-conversation-map.git
-```
-
 - 将 `desktop` 换成你的 profile 名（例如 Web 版可能是 `web`）。`--profile` 要写在 `add` 之前。
 - 用 `dsh plugin --help` 查看帮助。
 - 安装后刷新 Web GUI，打开任一会话，在 View 标签中选择「会话地图」。
-- 卸载：`dsh plugin --profile desktop remove dsh-conversation-map`
+- 升级到最新版：`dsh plugin --profile desktop update @lhgo-net/dsh-conversation-map@latest`
+- 卸载：`dsh plugin --profile desktop remove @lhgo-net/dsh-conversation-map`
+
+## 版本与自动更新
+
+版本号只写在 `package.json` 的 `version` 字段，README、市场条目和构建产物里都不写死版本。发布到 npm 后，官方目录会通过 `repository` 字段把 npm 包关联到本仓库，自动读取 registry 上的最新版本；`dsh-market` 的更新检查也会据此提示可升级。日常改版本只需 `npm version patch|minor|major` 再 `npm publish`，不需要改市场条目。
 
 ## 从源码重新构建
 

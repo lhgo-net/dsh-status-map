@@ -1,9 +1,21 @@
 {
-  "name": "dsh-conversation-map",
+  "name": "@lhgo-net/dsh-conversation-map",
   "version": "1.0.0",
-  "private": true,
   "type": "module",
   "description": "A zoomable conversation map for DeepSeek Harness with Q&A nodes, fork branches, and a per-view theme picker.",
+  "license": "MIT",
+  "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "conversation", "map", "flow"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lhgo-net/dsh-conversation-map.git"
+  },
+  "homepage": "https://github.com/lhgo-net/dsh-conversation-map#readme",
+  "bugs": {
+    "url": "https://github.com/lhgo-net/dsh-conversation-map/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",

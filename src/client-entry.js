@@ -6,8 +6,8 @@ import {
 import flowCss from '@xyflow/react/dist/style.css'
 
 const h = React.createElement
-const NS = 'dsh-conversation-map'
-const THEME_KEY = 'dsh-conversation-map:theme'
+const NS = '@lhgo-net/dsh-conversation-map'
+const THEME_KEY = '@lhgo-net/dsh-conversation-map:theme'
 
 const THEME_PRESETS = {
   light: {
@@ -340,7 +340,7 @@ function BranchHeaderNode({ data }) {
 }
 
 function createBranchStore(ctx, sessionId, t) {
-  const key = 'dsh-conversation-map:branches:' + sessionId
+  const key = '@lhgo-net/dsh-conversation-map:branches:' + sessionId
   let value = []
   let rebuilding = false
   const listeners = new Set()
@@ -422,12 +422,12 @@ function createBranchStore(ctx, sessionId, t) {
       })
       write(entries)
       rebuild()
-      window.dispatchEvent(new Event('dsh-conversation-map:branches'))
+      window.dispatchEvent(new Event('@lhgo-net/dsh-conversation-map:branches'))
     },
     remove(childId) {
       write(read().filter(entry => entry.childId !== childId))
       rebuild()
-      window.dispatchEvent(new Event('dsh-conversation-map:branches'))
+      window.dispatchEvent(new Event('@lhgo-net/dsh-conversation-map:branches'))
     },
   }
 }
@@ -698,8 +698,8 @@ function StateFlowView({ useChat, t, openView, fork, branchStore, openSession })
   }, [flows.length, fitView])
   useEffect(() => {
     const refresh = () => branchStore.getSnapshot()
-    window.addEventListener('dsh-conversation-map:branches', refresh)
-    return () => window.removeEventListener('dsh-conversation-map:branches', refresh)
+    window.addEventListener('@lhgo-net/dsh-conversation-map:branches', refresh)
+    return () => window.removeEventListener('@lhgo-net/dsh-conversation-map:branches', refresh)
   }, [branchStore])
   const rfEdges = useMemo(() => {
     const edge = (id, source, sourceHandle, target, targetHandle, dashed) => ({
@@ -895,7 +895,7 @@ export function install() {
           ctx.locale.register(NS, 'zh', dictionaries.zh),
         ]
         return () => disposers.forEach(dispose => dispose())
-      }, 'dsh-conversation-map: locale')
+      }, '@lhgo-net/dsh-conversation-map: locale')
       const t = ctx.locale.bind(NS)
       ctx.slots.inject('conversation.view', () => ctx.slots.register({
         name: 'conversation.view',
