@@ -10,23 +10,21 @@
 - **主题切换**：画布右上角的主题按钮提供「跟随系统 / 浅色 / 深色 / 自定义」。自定义可编辑强调色、背景、卡片、嵌套层、文字与次要文字；设置仅作用于本视图，不改变软件全局主题。
 - 视图读取框架已组装的 Chat 快照，不自行重放原始事件，也不写入会话日志。
 
-## 安装（命令行）
+## 安装（一条命令）
 
-先克隆仓库，再用 `dsh plugin` 把本地目录加入当前 profile：
-
-```sh
-git clone <仓库地址> dsh-conversation-map
-cd dsh-conversation-map
-dsh plugin --profile desktop add .
-```
-
-也可以直接指定绝对路径：
+无需克隆仓库，直接用 GitHub 地址安装：
 
 ```sh
-dsh plugin --profile desktop add /绝对路径/dsh-conversation-map
+dsh plugin --profile desktop add github:lhgo-net/dsh-conversation-map
 ```
 
-- 将 `desktop` 换成你的 profile 名（例如 Web 版可能是 `web`）。
+等价的完整 URL 写法：
+
+```sh
+dsh plugin --profile desktop add https://github.com/lhgo-net/dsh-conversation-map.git
+```
+
+- 将 `desktop` 换成你的 profile 名（例如 Web 版可能是 `web`）。`--profile` 要写在 `add` 之前。
 - 用 `dsh plugin --help` 查看帮助。
 - 安装后刷新 Web GUI，打开任一会话，在 View 标签中选择「会话地图」。
 - 卸载：`dsh plugin --profile desktop remove dsh-conversation-map`
