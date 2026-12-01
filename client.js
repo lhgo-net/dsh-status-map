@@ -9255,6 +9255,7 @@ function QuestionNode({ data }) {
     h(fr, { type: "target", position: Position.Top, id: "up", className: "cm-handle" }),
     h(fr, { type: "source", position: Position.Bottom, id: "down", className: "cm-handle" }),
     h(fr, { type: "source", position: Position.Right, id: "right", className: "cm-handle" }),
+    h(fr, { type: "source", position: Position.Left, id: "left", className: "cm-handle" }),
     h(
       "div",
       { className: "cm-node-head" },
@@ -9277,6 +9278,7 @@ function AnswerNode({ data }) {
     "div",
     { className: "cm-node cm-answer" },
     h(fr, { type: "target", position: Position.Left, id: "left", className: "cm-handle" }),
+    h(fr, { type: "target", position: Position.Right, id: "right", className: "cm-handle" }),
     h(fr, { type: "source", position: Position.Right, id: "branch", className: "cm-handle" }),
     h(
       "div",
@@ -9616,11 +9618,14 @@ function StateFlowView({ useChat, t, openView, fork, branchStore, openSession })
   const computedNodes = (0, import_react3.useMemo)(() => {
     const result = flows.flatMap((flow, index) => {
       const answer = summarize(flow, t);
+      const reversed = index % 2 === 1;
+      const qx = reversed ? 440 : 40;
+      const ax = reversed ? 40 : 440;
       return [
         {
           id: "q-" + flow.key,
           type: "question",
-          position: { x: 40, y: index * 360 },
+          position: { x: qx, y: index * 360 },
           data: {
             title: flow.question.title,
             body: flow.question.body,
@@ -9634,7 +9639,7 @@ function StateFlowView({ useChat, t, openView, fork, branchStore, openSession })
         {
           id: "a-" + flow.key,
           type: "answer",
-          position: { x: 440, y: index * 360 },
+          position: { x: ax, y: index * 360 },
           data: {
             title: answer.title,
             body: answer.body,
@@ -9671,10 +9676,13 @@ function StateFlowView({ useChat, t, openView, fork, branchStore, openSession })
       branch.flows.forEach((flow, index) => {
         const answer = summarize(flow, t);
         const prefix = "b-" + branch.childId + "-";
+        const reversed = index % 2 === 1;
+        const qx = reversed ? x + 400 : x;
+        const ax = reversed ? x : x + 400;
         result.push({
           id: prefix + "q-" + flow.key,
           type: "question",
-          position: { x, y: 120 + index * 360 },
+          position: { x: qx, y: 120 + index * 360 },
           data: {
             title: flow.question.title,
             body: flow.question.body,
@@ -9685,7 +9693,7 @@ function StateFlowView({ useChat, t, openView, fork, branchStore, openSession })
         result.push({
           id: prefix + "a-" + flow.key,
           type: "answer",
-          position: { x: x + 400, y: 120 + index * 360 },
+          position: { x: ax, y: 120 + index * 360 },
           data: {
             title: answer.title,
             body: answer.body,
@@ -9740,7 +9748,14 @@ function StateFlowView({ useChat, t, openView, fork, branchStore, openSession })
     const result = [];
     flows.forEach((flow, index) => {
       const next = flows[index + 1];
-      result.push(edge("qa-" + flow.key, "q-" + flow.key, "right", "a-" + flow.key, "left"));
+      const reversed = index % 2 === 1;
+      result.push(edge(
+        "qa-" + flow.key,
+        "q-" + flow.key,
+        reversed ? "left" : "right",
+        "a-" + flow.key,
+        reversed ? "right" : "left"
+      ));
       if (next) {
         result.push(edge("qq-" + flow.key, "q-" + flow.key, "down", "q-" + next.key, "up"));
       }
@@ -9762,12 +9777,13 @@ function StateFlowView({ useChat, t, openView, fork, branchStore, openSession })
       branch.flows.forEach((flow, index) => {
         const prefix = "b-" + branch.childId + "-";
         const next = branch.flows[index + 1];
+        const reversed = index % 2 === 1;
         result.push(edge(
           prefix + "qa-" + flow.key,
           prefix + "q-" + flow.key,
-          "right",
+          reversed ? "left" : "right",
           prefix + "a-" + flow.key,
-          "left"
+          reversed ? "right" : "left"
         ));
         if (next) {
           result.push(edge(
