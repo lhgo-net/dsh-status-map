@@ -6,8 +6,8 @@ import {
 import flowCss from '@xyflow/react/dist/style.css'
 
 const h = React.createElement
-const NS = '@lhgo-net/dsh-conversation-map'
-const THEME_KEY = '@lhgo-net/dsh-conversation-map:theme'
+const NS = 'dsh-status-map'
+const THEME_KEY = 'dsh-status-map:theme'
 
 const THEME_PRESETS = {
   light: {
@@ -340,7 +340,7 @@ function BranchHeaderNode({ data }) {
 }
 
 function createBranchStore(ctx, sessionId, t) {
-  const key = '@lhgo-net/dsh-conversation-map:branches:' + sessionId
+  const key = 'dsh-status-map:branches:' + sessionId
   let value = []
   let rebuilding = false
   const listeners = new Set()
@@ -422,12 +422,12 @@ function createBranchStore(ctx, sessionId, t) {
       })
       write(entries)
       rebuild()
-      window.dispatchEvent(new Event('@lhgo-net/dsh-conversation-map:branches'))
+      window.dispatchEvent(new Event('dsh-status-map:branches'))
     },
     remove(childId) {
       write(read().filter(entry => entry.childId !== childId))
       rebuild()
-      window.dispatchEvent(new Event('@lhgo-net/dsh-conversation-map:branches'))
+      window.dispatchEvent(new Event('dsh-status-map:branches'))
     },
   }
 }
@@ -698,8 +698,8 @@ function StateFlowView({ useChat, t, openView, fork, branchStore, openSession })
   }, [flows.length, fitView])
   useEffect(() => {
     const refresh = () => branchStore.getSnapshot()
-    window.addEventListener('@lhgo-net/dsh-conversation-map:branches', refresh)
-    return () => window.removeEventListener('@lhgo-net/dsh-conversation-map:branches', refresh)
+    window.addEventListener('dsh-status-map:branches', refresh)
+    return () => window.removeEventListener('dsh-status-map:branches', refresh)
   }, [branchStore])
   const rfEdges = useMemo(() => {
     const edge = (id, source, sourceHandle, target, targetHandle, dashed) => ({
@@ -796,9 +796,9 @@ function StateFlowViewOuter(props) {
 export function install() {
   const dictionaries = {
     en: {
-      'meta.title': 'Conversation map',
+      'meta.title': 'Status map',
       'meta.description': 'Adds a Conversation tab with one node per Q&A, a zoom/pan canvas, side-by-side fork branches, and a per-view theme picker.',
-      'view.conversationMap': 'Conversation map',
+      'view.statusMap': 'Status map',
       'theme.button': 'Theme',
       'theme.system': 'Follow system',
       'theme.light': 'Light',
@@ -841,9 +841,9 @@ export function install() {
       'empty': 'No conversation content yet',
     },
     zh: {
-      'meta.title': '会话地图',
+      'meta.title': '状态地图',
       'meta.description': '新增一个对话视图：一次问答一个节点，可缩放平移，分叉分支并列显示，并提供独立的主题切换。',
-      'view.conversationMap': '会话地图',
+      'view.statusMap': '状态地图',
       'theme.button': '主题',
       'theme.system': '跟随系统',
       'theme.light': '浅色',
@@ -895,11 +895,11 @@ export function install() {
           ctx.locale.register(NS, 'zh', dictionaries.zh),
         ]
         return () => disposers.forEach(dispose => dispose())
-      }, '@lhgo-net/dsh-conversation-map: locale')
+      }, 'dsh-status-map: locale')
       const t = ctx.locale.bind(NS)
       ctx.slots.inject('conversation.view', () => ctx.slots.register({
         name: 'conversation.view',
-        id: 'conversation-map',
+        id: 'status-map',
         order: 20,
         locale: NS,
         inject: (sessionId) => {

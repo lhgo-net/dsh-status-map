@@ -1,6 +1,6 @@
-# 会话地图（dsh-conversation-map）
+# 状态地图（dsh-status-map）
 
-一个 DeepSeek Harness Web 客户端插件。它在会话的 View 标签栏中新增「会话地图」，把一次问答画成一个流程节点，支持缩放、平移、分叉分支并列显示，以及独立的主题配色。
+一个 DeepSeek Harness Web 客户端插件。它在会话的 View 标签栏中新增「状态地图」，把一次问答画成一个流程节点，支持缩放、平移、分叉分支并列显示，以及独立的主题配色。
 
 ## 功能
 
@@ -15,20 +15,20 @@
 推荐从 npm 安装，版本由 `package.json` 提供，官方插件市场会自动识别并提示更新：
 
 ```sh
-dsh plugin --profile desktop add @lhgo-net/dsh-conversation-map
+dsh plugin --profile desktop add dsh-status-map
 ```
 
 从 GitHub 源码安装也可以：
 
 ```sh
-dsh plugin --profile desktop add github:lhgo-net/dsh-conversation-map
+dsh plugin --profile desktop add github:lhgo-net/dsh-status-map
 ```
 
 - 将 `desktop` 换成你的 profile 名（例如 Web 版可能是 `web`）。`--profile` 要写在 `add` 之前。
 - 用 `dsh plugin --help` 查看帮助。
-- 安装后刷新 Web GUI，打开任一会话，在 View 标签中选择「会话地图」。
-- 升级到最新版：`dsh plugin --profile desktop update @lhgo-net/dsh-conversation-map@latest`
-- 卸载：`dsh plugin --profile desktop remove @lhgo-net/dsh-conversation-map`
+- 安装后刷新 Web GUI，打开任一会话，在 View 标签中选择「状态地图」。
+- 升级到最新版：`dsh plugin --profile desktop update dsh-status-map@latest`
+- 卸载：`dsh plugin --profile desktop remove dsh-status-map`
 
 ## 版本与自动更新
 
@@ -50,7 +50,7 @@ pnpm exec node build.mjs
 | 文件 | 作用 |
 |---|---|
 | `package.json` | bundle 清单与 `dsh.client` 声明 |
-| `cordis.patch.yml` | 插入 `dsh-conversation-map` 插件行 |
+| `cordis.patch.yml` | 插入 `dsh-status-map` 插件行 |
 | `index.js` | Host 半（本插件无需 Host 逻辑） |
 | `client.js` | 已打包好的浏览器插件入口 |
 | `src/client-entry.js` | 可读源码 |
