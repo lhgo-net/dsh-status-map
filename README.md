@@ -49,6 +49,17 @@ pnpm exec node build.mjs
 
 `build.mjs` 会把 React Flow 及其 CSS 打包进 `client.js`；React、React DOM、React JSX runtime 使用宿主提供的版本。重新构建后刷新页面即可生效。
 
+## 本地预览流程
+
+开发时把当前 profile 的插件改为**本地路径安装**（`dsh plugin --profile desktop add /绝对路径/dsh-status-map`），它会在 profile 的 `node_modules` 里建立指向工作区的软链。之后每次改动只需：
+
+1. 修改 `src/client-entry.js`
+2. `pnpm exec node build.mjs` 重新生成 `client.js`
+3. `node --check client.js` 做语法检查
+4. 在 DSH Web GUI 里硬刷新（Cmd/Ctrl+Shift+R）
+
+无需重复安装。发布前再跑一次完整检查并确认功能，然后才 `npm version` / `npm publish`；正式发布后安装会变成 npm 包快照，预览需重新改回本地路径安装。
+
 ## 文件说明
 
 | 文件 | 作用 |
