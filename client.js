@@ -9089,61 +9089,108 @@ function firstString(...values) {
   }
   return "";
 }
+function firstLine(value2) {
+  const lines = String(value2 || "").split("\n");
+  const index = lines.findIndex((line) => line.trim());
+  return index < 0 ? "" : lines[index].trim();
+}
+function restText(value2) {
+  const lines = String(value2 || "").split("\n");
+  const index = lines.findIndex((line) => line.trim());
+  return index < 0 ? "" : lines.slice(index + 1).join("\n").trim();
+}
+function titleFrom(text, role) {
+  return clip(firstLine(text) || role, 44);
+}
+function describeResult(kind, role, title, body) {
+  return { kind, role, title, body };
+}
 function isForkableSeq(seq) {
   return Number.isSafeInteger(seq) && seq >= 0;
 }
 function describe(node, t) {
   const kind = node && node.kind ? String(node.kind) : "";
   if (kind === "unknown") {
-    return {
-      title: t("node.unknown") + (node.type ? " \xB7 " + String(node.type) : ""),
-      body: clip(JSON.stringify(node.data === void 0 ? "" : node.data), 90)
-    };
+    const role = t("node.unknown");
+    return describeResult(
+      kind,
+      role,
+      clip(node.type || role, 44),
+      clip(JSON.stringify(node.data === void 0 ? "" : node.data), 90)
+    );
   }
   const data = node && node.data && typeof node.data === "object" ? node.data : node;
   switch (kind) {
-    case "user":
-      return { title: t("node.question"), body: textOf(data.content) };
-    case "steering":
-      return { title: t("node.steering"), body: textOf(data.content) };
-    case "assistant":
-      return { title: t("node.answer"), body: textOf(data.blocks) };
+    case "user": {
+      const role = t("node.question");
+      const text = textOf(data.content);
+      return describeResult(kind, role, titleFrom(text, role), restText(text));
+    }
+    case "steering": {
+      const role = t("node.steering");
+      const text = textOf(data.content);
+      return describeResult(kind, role, titleFrom(text, role), restText(text));
+    }
+    case "assistant": {
+      const role = t("node.answer");
+      const text = textOf(data.blocks);
+      return describeResult(kind, role, titleFrom(text, role), restText(text));
+    }
     case "tool-result": {
+      const role = t("node.tool");
       const name = firstString(data.name, data.call && data.call.name);
       const body = firstString(
         textOf(data.content),
         data.call && data.call.argsRaw,
         data.error && data.error.reason
       );
-      return {
-        title: t("node.tool") + (name ? " \xB7 " + name : "") + (data.isError ? " \xB7 " + t("node.error") : ""),
-        body
-      };
+      const title = clip(
+        (name || role) + (data.isError ? " \xB7 " + t("node.error") : ""),
+        44
+      );
+      return describeResult(kind, role, title, body);
     }
     case "command": {
+      const role = t("node.command");
       const command = data.command || data;
-      return { title: t("node.command"), body: clip(firstString(command.name, command.args), 90) };
+      return describeResult(
+        kind,
+        role,
+        clip(command.name || role, 44),
+        clip(command.args || "", 90)
+      );
     }
-    case "context":
-      return { title: t("node.context"), body: textOf(data.content) };
-    case "turn-error":
-      return { title: t("node.error"), body: clip(firstString(data.message, data.code), 90) };
-    case "turn-max-tokens":
-      return { title: t("node.maxTokens"), body: "" };
-    case "model-retry":
-      return {
-        title: t("node.retry"),
-        body: clip(firstString(
-          data.failure && data.failure.message,
-          data.message,
-          data.reason,
-          data.retryState
-        ), 90)
-      };
-    case "compaction":
-      return { title: t("node.compaction"), body: clip(data.summary || "", 90) };
-    default:
-      return { title: t("node.fallback") + (kind ? " \xB7 " + kind : ""), body: "" };
+    case "context": {
+      const role = t("node.context");
+      const text = textOf(data.content);
+      return describeResult(kind, role, titleFrom(text, role), restText(text));
+    }
+    case "turn-error": {
+      const role = t("node.error");
+      return describeResult(kind, role, clip(firstString(data.message, data.code, role), 44), "");
+    }
+    case "turn-max-tokens": {
+      const role = t("node.error");
+      return describeResult(kind, role, t("node.maxTokens"), "");
+    }
+    case "model-retry": {
+      const role = t("node.retry");
+      const reason = firstString(
+        data.failure && data.failure.message,
+        data.message,
+        data.reason,
+        data.retryState
+      );
+      return describeResult(kind, role, clip(reason || role, 44), "");
+    }
+    case "compaction": {
+      const role = t("node.compaction");
+      return describeResult(kind, role, clip(data.summary || role, 44), "");
+    }
+    default: {
+      const role = t("node.fallback");
+      return describeResult(kind, role, clip(kind || role, 44), "");
+    }
   }
 }
 function buildFlows(nodes, partial, runningCalls, t) {
@@ -9171,7 +9218,7 @@ function buildFlows(nodes, partial, runningCalls, t) {
         current = {
           key: "flow-head-" + (usableSeq ? node.seq : index),
           seq: usableSeq ? node.seq : void 0,
-          question: { title: t("node.context"), body: "" },
+          question: describeResult("context", t("node.context"), t("node.context"), ""),
           questionTime: timeLabel(node.time),
           turn: void 0,
           items: []
@@ -9200,23 +9247,34 @@ function buildFlows(nodes, partial, runningCalls, t) {
       return flows.find((flow) => flow.turn === turn);
     };
     if (partial) {
+      const role = t("node.answer");
+      const text = textOf(partial.blocks);
       const target = flowFor(partial.turn) || flows[flows.length - 1];
-      target.items.push({ title: t("node.generating"), body: textOf(partial.blocks) });
+      target.items.push(describeResult(
+        "assistant",
+        role,
+        titleFrom(text, t("node.generating")),
+        restText(text)
+      ));
     }
     runningCalls.forEach((call) => {
+      const role = t("node.toolRunning");
       const target = flowFor(call.turn) || flows[flows.length - 1];
-      target.items.push({
-        title: t("node.toolRunning") + (call.name ? " \xB7 " + String(call.name) : ""),
-        body: clip(call.argsRaw || "", 90)
-      });
+      target.items.push(describeResult(
+        "tool-result",
+        role,
+        clip(call.name || role, 44),
+        clip(call.argsRaw || "", 90)
+      ));
     });
   }
   return flows;
 }
 function summarize(flow, t) {
-  const answers = flow.items.filter((item) => item.title === t("node.answer"));
-  const tools = flow.items.filter((item) => item.title.startsWith(t("node.tool")));
-  const errors = flow.items.filter((item) => item.title.includes(t("node.error")) || item.title === t("node.maxTokens") || item.title === t("node.retry"));
+  const answers = flow.items.filter((item) => item.kind === "assistant");
+  const tools = flow.items.filter((item) => item.kind === "tool-result" || item.kind === "tool-call");
+  const errors = flow.items.filter((item) => item.kind === "turn-error" || item.kind === "turn-max-tokens" || item.kind === "model-retry");
+  const lead = answers[0] || flow.items[0];
   const body = answers[0] && answers[0].body || flow.items[0] && flow.items[0].body || "";
   const counts = [];
   if (answers.length) counts.push(t("count.answer") + ": " + answers.length);
@@ -9224,7 +9282,8 @@ function summarize(flow, t) {
   if (errors.length) counts.push(t("count.error") + ": " + errors.length);
   const seqs = flow.items.map((item) => item.seq).filter(isForkableSeq);
   return {
-    title: flow.items.length ? answers.length ? t("node.answer") : flow.items[0].title : t("noWork"),
+    role: lead ? lead.role : t("node.answer"),
+    title: lead ? lead.title : t("noWork"),
     body: clip(body, 110),
     meta: counts.join(" \xB7 "),
     endSeq: seqs.length ? Math.max(...seqs) : void 0
@@ -9259,9 +9318,10 @@ function QuestionNode({ data }) {
     h(
       "div",
       { className: "cm-node-head" },
-      h("span", { className: "cm-node-title" }, data.title),
+      h("span", { className: "cm-node-role" }, data.role || ""),
       data.time ? h("span", { className: "cm-node-time" }, data.time) : null
     ),
+    h("div", { className: "cm-node-title" }, data.title),
     data.body ? h("div", { className: "cm-node-body" }, data.body) : null,
     h(ForkButton, {
       onFork: data.onFork,
@@ -9283,9 +9343,10 @@ function AnswerNode({ data }) {
     h(
       "div",
       { className: "cm-node-head" },
-      h("span", { className: "cm-node-title" }, data.title),
+      h("span", { className: "cm-node-role" }, data.role || ""),
       data.time ? h("span", { className: "cm-node-time" }, data.time) : null
     ),
+    h("div", { className: "cm-node-title" }, data.title),
     data.body ? h("div", { className: "cm-node-body" }, data.body) : null,
     data.meta ? h("div", { className: "cm-node-meta" }, data.meta) : null,
     data.items.length > 0 ? h("button", {
@@ -9300,7 +9361,11 @@ function AnswerNode({ data }) {
       data.items.map((item, index) => h(
         "div",
         { key: index, className: "cm-item" },
-        h("span", { className: "cm-item-title" }, item.title),
+        h(
+          "span",
+          { className: "cm-item-title" },
+          item.role ? item.role + " \xB7 " + item.title : item.title
+        ),
         item.body ? h("span", { className: "cm-item-body" }, item.body) : null
       ))
     ) : null,
@@ -9321,9 +9386,10 @@ function BranchHeaderNode({ data }) {
     h(
       "div",
       { className: "cm-node-head" },
-      h("span", { className: "cm-node-title" }, data.title),
+      h("span", { className: "cm-node-role" }, data.role || ""),
       data.time ? h("span", { className: "cm-node-time" }, data.time) : null
     ),
+    h("div", { className: "cm-node-title" }, data.title),
     h("div", { className: "cm-node-meta" }, data.meta),
     h(
       "div",
@@ -9555,9 +9621,12 @@ var themeCss = `
 .cm-answer { border-left:3px solid var(--cm-text2); }
 .cm-branch { border-left:3px dashed var(--cm-accent); background:var(--cm-surface2); }
 .cm-node-head { display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
-.cm-node-title { font-size:12px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cm-node-role { font-size:10px; font-weight:700; letter-spacing:0.06em; color:var(--cm-accent); }
+.cm-node-title { margin-top:4px; font-size:12px; font-weight:650; line-height:17px;
+  color:var(--cm-text); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+  overflow:hidden; overflow-wrap:anywhere; }
 .cm-node-time { flex:0 0 auto; font-size:11px; color:var(--cm-text2); font-variant-numeric:tabular-nums; }
-.cm-node-body { margin-top:6px; font-size:12px; line-height:18px; color:var(--cm-text2);
+.cm-node-body { margin-top:5px; font-size:12px; line-height:18px; color:var(--cm-text2);
   overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 .cm-node-meta { margin-top:8px; font-size:11px; color:var(--cm-text2); }
 .cm-toggle { margin-top:8px; padding:3px 8px; font-size:11px; cursor:pointer; border-radius:5px;
@@ -9635,6 +9704,7 @@ function StateFlowView({ useChat, t, openView, fork, branchStore, openSession })
           data: {
             title: flow.question.title,
             body: flow.question.body,
+            role: flow.question.role,
             time: flow.questionTime,
             forkSeq: flow.seq,
             forkLabel: t("fork.question"),
@@ -9650,6 +9720,7 @@ function StateFlowView({ useChat, t, openView, fork, branchStore, openSession })
             title: answer.title,
             body: answer.body,
             meta: answer.meta,
+            role: answer.role,
             time: "",
             items: flow.items,
             forkSeq: answer.endSeq,
@@ -9670,6 +9741,7 @@ function StateFlowView({ useChat, t, openView, fork, branchStore, openSession })
         position: { x, y: 0 },
         data: {
           title: t("branch.title") + " " + String(branchIndex + 1),
+          role: t("branch.title"),
           meta: t("branch.meta").replace("{seq}", String(branch.forkedAtSeq)),
           time: timeLabel(branch.createdAt),
           openLabel: t("branch.open"),
@@ -9692,6 +9764,7 @@ function StateFlowView({ useChat, t, openView, fork, branchStore, openSession })
           data: {
             title: flow.question.title,
             body: flow.question.body,
+            role: flow.question.role,
             time: flow.questionTime,
             t
           }
@@ -9704,6 +9777,7 @@ function StateFlowView({ useChat, t, openView, fork, branchStore, openSession })
             title: answer.title,
             body: answer.body,
             meta: answer.meta,
+            role: answer.role,
             time: "",
             items: flow.items,
             t,

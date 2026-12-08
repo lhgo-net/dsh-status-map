@@ -1,6 +1,6 @@
 {
   "name": "dsh-status-map",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "A zoomable status map for DeepSeek Harness conversations with Q&A nodes, fork branches, and a per-view theme picker.",
   "license": "MIT",
