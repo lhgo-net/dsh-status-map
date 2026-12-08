@@ -1,5 +1,9 @@
 # 状态地图（dsh-status-map）
 
+[![npm version](https://img.shields.io/npm/v/dsh-status-map)](https://www.npmjs.com/package/dsh-status-map)
+[![npm downloads](https://img.shields.io/npm/dm/dsh-status-map)](https://www.npmjs.com/package/dsh-status-map)
+[![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
+
 一个 DeepSeek Harness Web 客户端插件。它在会话的 View 标签栏中新增「状态地图」，把一次问答画成一个流程节点，支持缩放、平移、分叉分支并列显示，以及独立的主题配色。
 
 ## 功能

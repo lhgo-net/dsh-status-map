@@ -28,6 +28,8 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
+    "assets/icon.png",
+    "LICENSE",
     "README.md",
     "build.mjs",
     "src/client-entry.js"
