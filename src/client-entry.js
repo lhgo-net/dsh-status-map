@@ -668,16 +668,21 @@ function StateFlowView({ useChat, t, openView, fork, branchStore, openSession })
     question: QuestionNode, answer: AnswerNode, branch: BranchHeaderNode,
   }), [])
   const computedNodes = useMemo(() => {
+    const cols = Math.max(1, Math.min(4, Math.round(Math.sqrt(flows.length * 0.83))))
+    const rows = Math.ceil(flows.length / cols)
+    const colWidth = 860
+    const rowHeight = 360
     const result = flows.flatMap((flow, index) => {
       const answer = summarize(flow, t)
-      const reversed = index % 2 === 1
-      const qx = reversed ? 440 : 40
-      const ax = reversed ? 40 : 440
+      const col = Math.floor(index / rows)
+      const row = index % rows
+      const baseX = col * colWidth
+      const y = row * rowHeight
       return [
         {
           id: 'q-' + flow.key,
           type: 'question',
-          position: { x: qx, y: index * 360 },
+          position: { x: baseX + 40, y },
           data: {
             title: flow.question.title, body: flow.question.body,
             role: flow.question.role,
@@ -689,7 +694,7 @@ function StateFlowView({ useChat, t, openView, fork, branchStore, openSession })
         {
           id: 'a-' + flow.key,
           type: 'answer',
-          position: { x: ax, y: index * 360 },
+          position: { x: baseX + 440, y },
           data: {
             title: answer.title, body: answer.body, meta: answer.meta,
             role: answer.role,
@@ -704,7 +709,7 @@ function StateFlowView({ useChat, t, openView, fork, branchStore, openSession })
       ]
     })
     branches.forEach((branch, branchIndex) => {
-      const x = 900 + branchIndex * 760
+      const x = cols * colWidth + 200 + branchIndex * 760
       result.push({
         id: 'bh-' + branch.childId,
         type: 'branch',
@@ -724,9 +729,8 @@ function StateFlowView({ useChat, t, openView, fork, branchStore, openSession })
       branch.flows.forEach((flow, index) => {
         const answer = summarize(flow, t)
         const prefix = 'b-' + branch.childId + '-'
-        const reversed = index % 2 === 1
-        const qx = reversed ? x + 400 : x
-        const ax = reversed ? x : x + 400
+        const qx = x
+        const ax = x + 400
         result.push({
           id: prefix + 'q-' + flow.key,
           type: 'question',
